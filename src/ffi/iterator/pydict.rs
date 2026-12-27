@@ -41,12 +41,24 @@ impl Iterator for PyDictIterator {
         }
 
         unsafe {
-            crate::ffi::PyDict_Next(
+            // PyDict_Next does not lock internally. Release before any callbacks.
+            // As on GIL builds, callers must keep the traversed graph stable.
+            #[cfg(Py_GIL_DISABLED)]
+            let mut section = core::mem::MaybeUninit::uninit();
+            #[cfg(Py_GIL_DISABLED)]
+            pyo3_ffi::PyCriticalSection_Begin(section.as_mut_ptr(), self.ob.as_ptr());
+            let found = crate::ffi::PyDict_Next(
                 self.ob.as_ptr(),
                 &raw mut self.pos,
                 &raw mut self.next_key,
                 &raw mut self.next_value,
             );
+            #[cfg(Py_GIL_DISABLED)]
+            pyo3_ffi::PyCriticalSection_End(section.as_mut_ptr());
+            if found == 0 {
+                self.idx = self.len;
+                return None;
+            }
         }
 
         self.idx += 1;

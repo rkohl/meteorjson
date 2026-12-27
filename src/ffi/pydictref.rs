@@ -120,7 +120,7 @@ impl PyDictRef {
         unsafe { crate::util::isize_to_usize(super::Py_SIZE(self.as_ptr())) }
     }
 
-    #[cfg(CPython)]
+    #[cfg(all(CPython, not(Py_GIL_DISABLED)))]
     #[inline]
     pub fn set(&mut self, key: crate::ffi::PyStrRef, value: *mut crate::ffi::PyObject) {
         debug_assert!(unsafe { crate::ffi::Py_REFCNT(self.as_ptr()) == 1 });
@@ -146,7 +146,7 @@ impl PyDictRef {
         reverse_pydict_incref(key.as_ptr(), value);
     }
 
-    #[cfg(not(CPython))]
+    #[cfg(any(not(CPython), Py_GIL_DISABLED))]
     #[inline]
     pub fn set(&mut self, key: crate::ffi::PyStrRef, value: *mut crate::ffi::PyObject) {
         unsafe {

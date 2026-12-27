@@ -6,7 +6,7 @@ import datetime
 import gc
 import random
 
-from .util import SUPPORTS_MEMORYVIEW, numpy, pandas
+from .util import numpy, pandas
 
 try:
     import pytz
@@ -84,7 +84,6 @@ class TestMemory:
         assert proc.memory_info().rss <= mem + MAX_INCREASE
 
     @pytest.mark.skipif(psutil is None, reason="psutil not installed")
-    @pytest.mark.skipif(SUPPORTS_MEMORYVIEW is False, reason="memoryview")
     def test_memory_loads_memoryview(self):
         """
         loads() memory leak using memoryview

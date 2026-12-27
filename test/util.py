@@ -10,10 +10,6 @@ from typing import Any
 
 IS_FREETHREADING = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
-SUPPORTS_MEMORYVIEW = not IS_FREETHREADING
-
-SUPPORTS_BYTEARRAY = not IS_FREETHREADING
-
 SUPPORTS_GETREFCOUNT = sys.implementation == "cpython"
 
 SUPPORTS_FROZENDICT = sys.version_info.minor >= 15

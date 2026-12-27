@@ -130,12 +130,17 @@ class TestNumpy:
             """
             import os
             import resource
+            import sysconfig
             from pathlib import Path
 
             import numpy
             import meteorjson
 
-            array = numpy.full(1_000_000, 1.0, dtype=numpy.float64)
+            # Force a reservation beyond the mimalloc 1 GiB arena on free-threaded
+            # builds. Touch only one element so the input stays lazily allocated.
+            size = 64_000_000 if sysconfig.get_config_var("Py_GIL_DISABLED") else 1_000_000
+            array = numpy.zeros(size, dtype=numpy.float64)
+            array[0] = 1.0
             # Initialize NumPy serializer state before imposing the limit.
             assert meteorjson.dumps(
                 array[:1], option=meteorjson.OPT_SERIALIZE_NUMPY

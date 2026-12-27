@@ -232,6 +232,29 @@ pub(crate) unsafe extern "C" fn PyInit_meteorjson() -> *mut PyModuleDef {
 
 #[unsafe(no_mangle)]
 pub(crate) unsafe extern "C" fn loads(_self: *mut PyObject, obj: *mut PyObject) -> *mut PyObject {
+    #[cfg(Py_GIL_DISABLED)]
+    unsafe {
+        let ty = ffi::PyObject_Type(obj);
+        if ty == &raw mut ffi::PyByteArray_Type || ty == &raw mut ffi::PyMemoryView_Type {
+            // Pin the exporter during the copy. Decode errors borrow the snapshot
+            // until raise_loads_exception has constructed the Python exception.
+            let mut view = ffi::Py_buffer::new();
+            if pyo3_ffi::PyObject_GetBuffer(obj, &raw mut view, pyo3_ffi::PyBUF_SIMPLE) != 0 {
+                ffi::PyErr_Clear();
+                return raise_loads_exception(deserialize::DeserializeError::invalid(
+                    "Input must be a contiguous, unreleased buffer".into(),
+                ));
+            }
+            let snapshot = ffi::PyBytes_FromStringAndSize(view.buf.cast(), view.len);
+            pyo3_ffi::PyBuffer_Release(&raw mut view);
+            if snapshot.is_null() {
+                return null_mut();
+            }
+            let result = deserialize(snapshot).map_or_else(raise_loads_exception, NonNull::as_ptr);
+            ffi::Py_DECREF(snapshot);
+            return result;
+        }
+    }
     deserialize(obj).map_or_else(raise_loads_exception, NonNull::as_ptr)
 }
 

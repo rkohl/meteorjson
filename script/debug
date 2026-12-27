@@ -5,7 +5,6 @@ set -eou pipefail
 rm -rf .cargo
 rm -f ${CARGO_TARGET_DIR}/wheels/*.whl
 
-export UNSAFE_PYO3_BUILD_FREE_THREADED=1
 export UNSAFE_PYO3_SKIP_VERSION_CHECK=1
 
 export CC="${CC:-clang}"

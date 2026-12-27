@@ -11,10 +11,11 @@ objects. Its security boundary is between untrusted data and the Python process
 using the library. It does not provide isolation from Python code executing in
 that process.
 
-## Unsupported builds
+## Free-threaded builds
 
-Free-threaded Python builds (`Py_GIL_DISABLED`) are unsupported and excluded from
-the security guarantees in this policy.
+This fork supports free-threaded CPython 3.14 and 3.15 under the stable-input
+conditions below. These builds remain outside the upstream project's security
+guarantees.
 
 ## Attacker capabilities and security goals
 

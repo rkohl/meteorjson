@@ -34,6 +34,20 @@ uv add meteorjson
 
 With pip, run `python -m pip install meteorjson`.
 
+### Free-threaded CPython
+
+This fork supports CPython 3.14t and 3.15t. To install this branch with a
+free-threaded interpreter and Rust 1.95 or newer, run
+
+```sh
+uv pip install "git+https://github.com/rkohl/meteorjson.git@free-threaded"
+```
+
+Importing `meteorjson` leaves the GIL disabled. Threads may share read-only
+inputs. Keep the entire input graph stable during `dumps` and buffers unchanged
+during `loads`. Free-threaded builds copy bytearrays and contiguous memoryviews
+before parsing. See [the security policy](SECURITY.md) for the scope of support.
+
 In `requirements.in` or `requirements.txt` format, specify:
 
 ```txt

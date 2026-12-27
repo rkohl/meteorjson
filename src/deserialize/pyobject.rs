@@ -33,7 +33,7 @@ pub(crate) fn get_unicode_key(key_str: &str) -> PyStrRef {
 #[cfg(all(CPython, Py_GIL_DISABLED))]
 #[inline(always)]
 pub(crate) fn get_unicode_key(key_str: &str) -> PyStrRef {
-    PyStrRef::from_str_with_hash(key_str)
+    PyStrRef::from_str(key_str)
 }
 
 #[cfg(not(CPython))]

@@ -248,21 +248,6 @@ pub(crate) unsafe fn PyUnstable_Unicode_GET_CACHED_HASH(
     }
 }
 
-#[cfg(Py_GIL_DISABLED)]
-#[inline(always)]
-#[allow(non_snake_case)]
-pub(crate) unsafe fn PyUnstable_Unicode_GET_CACHED_HASH(
-    op: *mut pyo3_ffi::PyObject,
-) -> pyo3_ffi::Py_hash_t {
-    unsafe {
-        let hash =
-            core::sync::atomic::AtomicIsize::new((*op.cast::<pyo3_ffi::PyASCIIObject>()).hash)
-                .load(core::sync::atomic::Ordering::Relaxed);
-        debug_assert!(hash != -1);
-        hash
-    }
-}
-
 #[cfg(CPython)]
 #[inline(always)]
 #[allow(non_snake_case)]

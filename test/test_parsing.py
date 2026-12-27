@@ -6,8 +6,6 @@ import pytest
 import meteorjson
 
 from .util import (
-    SUPPORTS_BYTEARRAY,
-    SUPPORTS_MEMORYVIEW,
     needs_data,
     read_fixture_bytes,
 )
@@ -19,12 +17,10 @@ class TestJSONTestSuiteParsing:
         data = read_fixture_bytes(filename, "parsing")
         with pytest.raises(exc):
             meteorjson.loads(data)
-        if SUPPORTS_BYTEARRAY:
-            with pytest.raises(exc):
-                meteorjson.loads(bytearray(data))
-        if SUPPORTS_MEMORYVIEW:
-            with pytest.raises(exc):
-                meteorjson.loads(memoryview(data))
+        with pytest.raises(exc):
+            meteorjson.loads(bytearray(data))
+        with pytest.raises(exc):
+            meteorjson.loads(memoryview(data))
         try:
             decoded = data.decode("utf-8")
         except UnicodeDecodeError:
@@ -36,10 +32,8 @@ class TestJSONTestSuiteParsing:
     def _run_pass_json(self, filename, match=""):
         data = read_fixture_bytes(filename, "parsing")
         meteorjson.loads(data)
-        if SUPPORTS_BYTEARRAY:
-            meteorjson.loads(bytearray(data))
-        if SUPPORTS_MEMORYVIEW:
-            meteorjson.loads(memoryview(data))
+        meteorjson.loads(bytearray(data))
+        meteorjson.loads(memoryview(data))
         meteorjson.loads(data.decode("utf-8"))
 
     def test_y_array_arraysWithSpace(self):

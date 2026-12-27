@@ -39,16 +39,13 @@ pub fn set_str_create_fn() {
     }
 }
 
-#[cfg(all(feature = "inline_str", Py_3_14, Py_GIL_DISABLED))]
-const STATE_KIND_SHIFT: usize = 8;
-
-#[cfg(all(feature = "inline_str", not(all(Py_3_14, Py_GIL_DISABLED))))]
+#[cfg(all(feature = "inline_str", not(Py_GIL_DISABLED)))]
 const STATE_KIND_SHIFT: usize = 2;
 
-#[cfg(feature = "inline_str")]
+#[cfg(all(feature = "inline_str", not(Py_GIL_DISABLED)))]
 const STATE_KIND_MASK: u32 = 7 << STATE_KIND_SHIFT;
 
-#[cfg(feature = "inline_str")]
+#[cfg(all(feature = "inline_str", not(Py_GIL_DISABLED)))]
 const STATE_COMPACT_ASCII: u32 =
     1 << STATE_KIND_SHIFT | 1 << (STATE_KIND_SHIFT + 3) | 1 << (STATE_KIND_SHIFT + 4);
 
@@ -116,7 +113,7 @@ impl PyStrRef {
         nonnull!(self.as_ptr())
     }
 
-    #[cfg(CPython)]
+    #[cfg(all(CPython, not(Py_GIL_DISABLED)))]
     #[inline(always)]
     pub fn from_str_with_hash(buf: &str) -> Self {
         let mut obj = PyStrRef::from_str(buf);
@@ -160,13 +157,13 @@ impl PyStrRef {
         }
     }
 
-    #[cfg(CPython)]
+    #[cfg(all(CPython, not(Py_GIL_DISABLED)))]
     #[allow(unused)]
     pub fn hash(&self) -> crate::ffi::Py_hash_t {
         unsafe { crate::ffi::PyUnstable_Unicode_GET_CACHED_HASH(self.as_ptr()) }
     }
 
-    #[cfg(feature = "inline_str")]
+    #[cfg(all(feature = "inline_str", not(Py_GIL_DISABLED)))]
     fn set_hash(&mut self) {
         unsafe {
             let ptr = self.as_ptr().cast::<PyASCIIObject>();
@@ -187,7 +184,7 @@ impl PyStrRef {
         }
     }
 
-    #[cfg(not(feature = "inline_str"))]
+    #[cfg(all(not(feature = "inline_str"), not(Py_GIL_DISABLED)))]
     fn set_hash(&mut self) {
         unsafe {
             let data_ptr = PyUnicode_DATA(self.as_ptr());
@@ -200,7 +197,7 @@ impl PyStrRef {
     }
 
     #[inline(always)]
-    #[cfg(feature = "inline_str")]
+    #[cfg(all(feature = "inline_str", not(Py_GIL_DISABLED)))]
     pub fn as_str(&self) -> Option<&'static str> {
         unsafe {
             let op = self.as_ptr();
@@ -223,7 +220,7 @@ impl PyStrRef {
     }
 
     #[inline(always)]
-    #[cfg(not(feature = "inline_str"))]
+    #[cfg(any(not(feature = "inline_str"), Py_GIL_DISABLED))]
     pub fn as_str(&self) -> Option<&'static str> {
         to_str_via_ffi(self.as_ptr())
     }

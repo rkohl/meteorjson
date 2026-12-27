@@ -8,8 +8,6 @@ import pytest
 
 import meteorjson
 
-from .util import SUPPORTS_BYTEARRAY, SUPPORTS_MEMORYVIEW
-
 
 class TestType:
     def test_fragment(self):
@@ -282,7 +280,6 @@ class TestType:
         """
         assert meteorjson.loads(b"[]") == []
 
-    @pytest.mark.skipif(SUPPORTS_BYTEARRAY is False, reason="bytearray")
     def test_bytearray_loads(self):
         """
         bytearray loads
@@ -291,37 +288,18 @@ class TestType:
         arr.extend(b"[]")
         assert meteorjson.loads(arr) == []
 
-    @pytest.mark.skipif(SUPPORTS_MEMORYVIEW is False, reason="memoryview")
     def test_memoryview_loads_supported(self):
         """
         memoryview loads supported
         """
         assert meteorjson.loads(memoryview(b"[]")) == []
 
-    @pytest.mark.skipif(SUPPORTS_MEMORYVIEW is True, reason="memoryview")
-    def test_memoryview_loads_unsupported(self):
-        """
-        memoryview loads unsupported
-        """
-        with pytest.raises(meteorjson.JSONDecodeError):
-            meteorjson.loads(memoryview(b"[]"))
-
-    @pytest.mark.skipif(SUPPORTS_BYTEARRAY is False, reason="bytearray")
     def test_bytesio_loads_supported(self):
         """
         BytesIO loads supported
         """
         arr = io.BytesIO(b"[]")
         assert meteorjson.loads(arr.getbuffer()) == []
-
-    @pytest.mark.skipif(SUPPORTS_BYTEARRAY is True, reason="bytearray")
-    def test_bytesio_loads_unsupported(self):
-        """
-        BytesIO loads unsupported
-        """
-        arr = io.BytesIO(b"[]")
-        with pytest.raises(meteorjson.JSONDecodeError):
-            meteorjson.loads(arr.getbuffer())
 
     def test_bool(self):
         """
