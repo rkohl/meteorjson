@@ -17,12 +17,10 @@ concurrency:
 
 env:
   FORCE_COLOR: "1"
-  METEORJSON_BUILD_FREETHREADED: "1"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   RUST_TOOLCHAIN: "nightly-2026-08-01"
   RUST_TOOLCHAIN_STABLE: "1.95"
   RUSTUP_TERM_PROGRESS_WHEN: "never"
-  UNSAFE_PYO3_BUILD_FREE_THREADED: "1"
   UNSAFE_PYO3_SKIP_VERSION_CHECK: "1"
   UV_LINK_MODE: "copy"
 jobs:
@@ -137,6 +135,7 @@ jobs:
         python:
           - "3.15"
           - "3.15t"
+          - "3.14t"
           - "3.14"
           - "3.13"
           - "3.12"
@@ -158,11 +157,21 @@ jobs:
             platform: musllinux_x86_64
           - python: "3.15t"
             platform: musllinux_aarch64
+          - python: "3.14t"
+            platform: manylinux_i686
+          - python: "3.14t"
+            platform: manylinux_armv7
+          - python: "3.14t"
+            platform: musllinux_x86_64
+          - python: "3.14t"
+            platform: musllinux_aarch64
         include:
           - python: "3.15"
             abi: cp315-cp315
           - python: "3.15t"
             abi: cp315-cp315t
+          - python: "3.14t"
+            abi: cp314-cp314t
           - python: "3.14"
             abi: cp314-cp314
           - python: "3.13"
@@ -265,8 +274,6 @@ jobs:
           manylinux: "${{ startsWith(matrix.python, '3.15') && matrix.manylinux_315 || matrix.manylinux }}"
           container: "${{ startsWith(matrix.python, '3.15') && matrix.container_315 || matrix.container }}"
           docker-options: >-
-            -e METEORJSON_BUILD_FREETHREADED
-            -e UNSAFE_PYO3_BUILD_FREE_THREADED
             -e UNSAFE_PYO3_SKIP_VERSION_CHECK
           args: >-
             --release
@@ -303,7 +310,6 @@ jobs:
           PYTHONMALLOC: "debug"
 
       - name: Store wheel
-        if: matrix.python != '3.15t'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: "meteorjson_${{ matrix.platform }}_python${{ matrix.python }}"
